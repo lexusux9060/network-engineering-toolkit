@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Cisco Interface Inventory</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="parser.js"></script>
+  <script defer src="xlsx.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="top-inner"><a href="../../" class="brand home-link" aria-label="返回工具首頁"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>Network Engineering Toolkit</strong><span>返回工具首頁</span></div></a><span class="local"><span class="dot"></span> 本機解析 · 不上傳組態</span></div></header>
+<main>
+  <nav class="breadcrumb" aria-label="頁面位置"><a href="../../">所有工具</a><span aria-hidden="true">/</span><span aria-current="page">Interface Inventory</span></nav>
+  <div class="hero"><div><h1>介面與連線盤點</h1><p>匯入 Cisco IOS / IOS XE / NX-OS CLI 紀錄，自動交叉比對介面與鄰居資訊，匯出 Excel。</p></div><button id="demo" class="secondary">載入示範資料</button></div>
+  <section class="card upload-card" aria-labelledby="upload-title">
+    <div class="upload-head"><div><h2 id="upload-title">匯入 CLI 紀錄</h2><p>支援多個 .txt、.log、.cfg、.conf、.out 檔案</p></div><button class="text-btn" id="clear" disabled>清除資料</button></div>
+    <div class="dropzone" id="dropzone"><div class="file-icon" aria-hidden="true">↑</div><div><strong>將檔案拖曳至此處</strong><p>或選擇一個以上的組態檔案</p></div><label class="primary file-button" for="files">選擇檔案</label><input id="files" type="file" accept=".txt,.log,.cfg,.conf,.out,text/plain" multiple></div>
+    <div id="file-list" class="file-list" aria-live="polite"></div>
+    <details><summary>建議蒐集指令與解析方式</summary><div class="commands"><div><h3>IOS / IOS XE</h3><pre>show version
+show running-config
+show interfaces
+show interfaces status
+show interfaces switchport
+show ip interface brief
+show etherchannel summary
+show cdp neighbors detail
+show ip arp
+show mac address-table</pre></div><div><h3>NX-OS</h3><pre>show version
+show running-config
+show interface
+show interface status
+show interface switchport
+show ip interface brief
+show port-channel summary
+show cdp neighbors detail
+show ip arp vrf all
+show mac address-table</pre></div></div><p>建議每台設備使用一份完整 CLI 紀錄，保留 Hostname prompt 與指令。平台未支援的指令可略過；缺少資訊的欄位留空。重複 Hostname 不會自動合併。</p></details>
+  </section>
+  <div id="alert" class="alerts" role="status" aria-live="polite"></div>
+  <section class="metrics" aria-label="盤點統計">
+    <div class="metric"><span>設備數量</span><strong id="m-devices">0</strong><small>Devices</small></div>
+    <div class="metric"><span>介面總數</span><strong id="m-total">0</strong><small>Interfaces</small></div>
+    <div class="metric"><span><i class="dot"></i> Up / Connected</span><strong id="m-up">0</strong><small>Active interfaces</small></div>
+    <div class="metric"><span><i class="dot amber"></i> 其他 / 未知</span><strong id="m-down">0</strong><small>Non-up or unknown</small></div>
+  </section>
+  <section class="card results" aria-labelledby="results-title">
+    <div class="results-head"><div><h2 id="results-title">解析結果</h2><p id="result-sub">匯入檔案後可檢視所有介面與證據資料。</p></div><button id="export" class="primary" disabled>↓ 下載 Excel (.xlsx)</button></div>
+    <div class="tabs" role="group" aria-label="資料分類"><button data-tab="interfaces" class="tab active" aria-pressed="true">介面清單 <span id="count-interfaces">0</span></button><button data-tab="cdp" class="tab" aria-pressed="false">CDP <span id="count-cdp">0</span></button><button data-tab="arp" class="tab" aria-pressed="false">ARP <span id="count-arp">0</span></button><button data-tab="mac" class="tab" aria-pressed="false">MAC <span id="count-mac">0</span></button></div>
+    <div class="filters"><label>設備<select id="device"><option value="">所有設備</option></select></label><label id="status-control">Status<select id="status"><option value="">所有狀態</option><option value="up">Up / Connected</option><option value="nonup">其他狀態</option><option value="unknown">未知</option></select></label><label class="search-label">搜尋<input id="search" type="search" placeholder="介面、IP、VLAN、Hostname…"></label></div>
+    <div id="empty" class="empty"><div class="empty-icon" aria-hidden="true">▤</div><h3>尚未匯入 CLI 紀錄</h3><p>選擇檔案或載入示範資料開始盤點。</p></div>
+    <div id="table-wrap" class="table-wrap" tabindex="0" role="region" aria-label="解析資料表，可水平與垂直捲動" hidden><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <div class="result-footer"><span id="row-count" aria-live="polite">0 筆資料</span><span>Excel 匯出全部設備及證據，不受目前篩選影響。</span><div class="pager"><button id="prev" class="secondary" disabled>上一頁</button><span id="page">1 / 1</span><button id="next" class="secondary" disabled>下一頁</button></div></div>
+  </section>
+  <footer>資料只在目前瀏覽器記憶體處理。組態檔與 Excel 不會傳送至任何伺服器。<span>來源不完整時，請核對 Notes 與 Evidence。</span></footer>
+</main>
+</body>
+</html>
