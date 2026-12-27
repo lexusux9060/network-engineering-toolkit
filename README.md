@@ -2,6 +2,8 @@
 
 網路工程工具箱。以 GitHub Pages 提供靜態網站，各工具獨立維護，完全於瀏覽器處理資料。
 
+[開啟線上工具箱](https://lexusux9060.github.io/network-engineering-toolkit/) · [GitHub Releases](https://github.com/lexusux9060/network-engineering-toolkit/releases) · [版本更新紀錄](CHANGELOG.md)
+
 ## 目前工具
 
 - [Interface Inventory](tools/interface-inventory/)：Cisco IOS、IOS XE、NX-OS CLI 介面與連線盤點。匯入多台設備紀錄、交叉比對 CDP / ARP / MAC、產生 XLSX，包含 Status 條件式格式及 Evidence 分頁。
@@ -29,5 +31,9 @@ node tools/config-splitter/test.cjs
 ```
 
 GitHub Pages：Settings → Pages → Deploy from a branch → main / (root)。
+
+## 版本與發行規範
+
+工具箱採 Semantic Versioning，各工具使用獨立版本號。每次完成更新需同步維護 [CHANGELOG.md](CHANGELOG.md)，完成測試後對應至正式 Git tag，並發布 [GitHub Release](https://github.com/lexusux9060/network-engineering-toolkit/releases)。詳細維護流程見 [AGENTS.md](AGENTS.md)。
 
 只提交通用工具原始碼及虛構示範資料。禁止將實際客戶組態、設備清單、Excel 產出或登入資訊提交到公開 Repository。
