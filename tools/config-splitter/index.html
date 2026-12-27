@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Cisco / Check Point CLI 組態檔依設備自動分割，瀏覽器本機處理。">
+  <title>NCM Config Splitter | Network Engineering Toolkit</title>
+  <link rel="stylesheet" href="../interface-inventory/style.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="top-inner"><a href="../../" class="brand home-link" aria-label="返回工具首頁"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>Network Engineering Toolkit</strong><span>返回工具首頁</span></div></a><span class="local"><span class="dot"></span> 本機解析 · 不上傳組態</span></div></header>
+<main>
+  <nav class="breadcrumb" aria-label="頁面位置"><a href="../../">所有工具</a><span aria-hidden="true">/</span><span aria-current="page">NCM Config Splitter</span></nav>
+  <div class="hero"><div><h1>NCM 組態檔分割</h1><p>將 Network NCM 匯出的多設備 CLI 紀錄，依 Cisco / Check Point 設備 Hostname 分割成獨立組態檔。</p></div><button id="demo" class="secondary">載入示範資料</button></div>
+  <section class="card upload-card" aria-labelledby="input-title">
+    <div class="upload-head"><div><h2 id="input-title">匯入組態紀錄</h2><p>支援多個文字檔、ZIP、資料夾（文字內容合計最多 200 MB）</p></div><button class="text-btn" id="clear" disabled>清除資料</button></div>
+    <div class="dropzone" id="dropzone"><div class="file-icon" aria-hidden="true">↑</div><div><strong>拖曳檔案至此處</strong><p>可一次匯入 .txt、.log、.cfg、.conf、.out、.zip</p></div><button id="pick" class="primary file-button">選擇檔案</button><button id="pick-dir" class="secondary">選擇資料夾</button><input id="files" type="file" multiple hidden><input id="directory" type="file" webkitdirectory multiple hidden></div>
+    <ul id="file-list" class="file-list" aria-label="匯入檔案"></ul>
+    <div class="options">
+      <fieldset><legend>處理方式</legend>
+        <label><input id="clean" type="checkbox" checked> 清除 ANSI 控制碼及分頁提示</label>
+        <label><input id="compact" type="checkbox" checked> 支援無空格的 CLI Prompt（如 SW-01#show）</label>
+        <label><input id="keep" type="checkbox" checked> 保留未分配內容為 _UNASSIGNED.txt</label>
+      </fieldset>
+      <fieldset><legend>重複 Hostname</legend>
+        <label><input type="radio" name="group" value="merge" checked> 合併成同一設備檔案（原程式預設）</label>
+        <label><input type="radio" name="group" value="source"> 每個來源獨立分割（重名自動加尾碼）</label>
+      </fieldset>
+    </div>
+    <div class="run-bar"><div><p id="run-state" role="status" aria-live="polite">尚未匯入檔案</p><progress id="progress" hidden aria-label="正在解析"></progress></div><div class="run-actions"><button id="stop" class="secondary" disabled>停止</button><button id="run" class="primary" disabled>分析並分割</button></div></div>
+    <details><summary>分割規則與注意事項</summary><p>辨識 Cisco <code>SW-01# show running-config</code>、Cisco 設定模式、Check Point <code>[Expert@FW-01:0]#</code> 或括號型 Prompt。按照原始順序，將 Prompt 及其後續內容歸到該設備；同一來源內直到下一個有效 Prompt 才切換。各來源開頭獨立判斷，避免上一份檔案的 Hostname 汙染下一份。預設將 CRLF/CR 統一為 LF，保留其餘原文；可關閉控制碼清理。若原檔未包含設備 Prompt，請先確認未分配資料。</p></details>
+  </section>
+  <div id="alert" class="alerts" role="alert"></div>
+  <section class="metrics" aria-label="分割統計">
+    <div class="metric"><span>來源文字檔</span><strong id="m-sources">0</strong><small>Source files</small></div>
+    <div class="metric"><span>設備數量</span><strong id="m-hosts">0</strong><small>Unique hostnames</small></div>
+    <div class="metric"><span>總行數</span><strong id="m-lines">0</strong><small>Lines processed</small></div>
+    <div class="metric"><span><i class="dot amber"></i> 未分配行數</span><strong id="m-unassigned">0</strong><small id="m-ratio">0%</small></div>
+  </section>
+  <section id="diagnostics" class="card diagnostic-card" hidden aria-labelledby="diagnostic-title">
+    <div class="upload-head"><div><h2 id="diagnostic-title">辨識檢查</h2><p id="hit-summary"></p></div><span id="health" class="health"></span></div>
+    <details><summary>各來源辨識統計</summary><div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">來源</th><th scope="col">設備</th><th scope="col">Prompt</th><th scope="col">總行數</th><th scope="col">未分配</th></tr></thead><tbody id="source-rows"></tbody></table></div></details>
+    <details id="samples-detail"><summary>未分配內容樣本（最多 10 行）</summary><pre id="samples"></pre></details>
+  </section>
+  <section class="card results" aria-labelledby="results-title">
+    <div class="results-head"><div><h2 id="results-title">分割結果</h2><p id="result-sub">分割完成後可預覽各設備檔案及下載。</p></div><div class="run-actions"><button id="summary" class="secondary" disabled>下載 CSV</button><button id="export" class="primary" disabled>↓ 下載 ZIP</button></div></div>
+    <div class="filters"><label class="search-label">尋找設備或來源<input id="search" type="search" placeholder="輸入 Hostname、來源檔名…"></label><span id="filter-count"></span></div>
+    <div id="empty" class="empty"><div class="empty-icon" aria-hidden="true">▤</div><h3>尚無分割結果</h3><p id="empty-sub">選擇檔案並開始分析。</p></div>
+    <div class="table-wrap" id="table-wrap" tabindex="0" hidden><table><thead><tr><th scope="col">Hostname</th><th scope="col">輸出檔名</th><th scope="col">行數</th><th scope="col">Prompt</th><th scope="col">大小</th><th scope="col">來源</th><th scope="col">操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="result-footer" id="pager" hidden><span id="page-info"></span><div class="pager"><button id="prev" class="secondary">上一頁</button><span id="page"></span><button id="next" class="secondary">下一頁</button></div></div>
+  </section>
+  <section id="preview-panel" class="card preview-card" hidden aria-labelledby="preview-title"><div class="upload-head"><div><h2 id="preview-title">組態預覽</h2><p id="preview-meta"></p></div><div class="run-actions"><button id="preview-download" class="secondary">下載此檔</button><button id="preview-close" class="text-btn">關閉</button></div></div><pre id="preview" tabindex="0"></pre></section>
+  <footer>資料只在目前瀏覽器記憶體處理，不會傳送至任何伺服器。<span>下載後可將設備組態匯入 <a href="../interface-inventory/">Interface Inventory</a>。</span></footer>
+</main>
+</body>
+</html>

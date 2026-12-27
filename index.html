@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
-  <meta name="description" content="網路工程工具平台：設備介面與連線盤點、CLI 組態解析、Excel 匯出。">
+  <meta name="description" content="網路工程工具平台：設備介面與連線盤點、NCM 組態檔分割、Excel 與 ZIP 匯出。">
   <title>Network Engineering Toolkit</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -22,10 +22,10 @@
     <section class="intro">
       <div><div class="eyebrow">NETWORK ENGINEERING</div><h1>網路工程工具箱</h1>
       <p>將日常設備盤點與組態分析工作集中在一個平台。直接匯入 CLI 紀錄、檢視資料並匯出成果。</p></div>
-      <div class="privacy"><span class="lock-icon" aria-hidden="true"></span><div><strong>資料不離開你的瀏覽器</strong><p>工具不會將組態或產出的 Excel 傳送至伺服器。</p></div></div>
+      <div class="privacy"><span class="lock-icon" aria-hidden="true"></span><div><strong>資料不離開你的瀏覽器</strong><p>工具不會將組態或產出的檔案 傳送至伺服器。</p></div></div>
     </section>
     <section aria-labelledby="tools-title">
-      <div class="section-heading"><div><h2 id="tools-title">所有工具</h2><p>選擇工具開始作業。</p></div><span class="availability">1 個可用工具</span></div>
+      <div class="section-heading"><div><h2 id="tools-title">所有工具</h2><p>選擇工具開始作業。</p></div><span class="availability">2 個可用工具</span></div>
       <div class="tool-grid">
         <article class="tool-card">
           <div class="tool-head">
@@ -37,6 +37,17 @@
           <p class="description">從多台設備的 CLI 紀錄擷取介面、VLAN、Port-channel、IP 與鄰接資訊，交叉比對 CDP、ARP 及 MAC Table，生成完整 Excel 盤點表。</p>
           <div class="tags"><span>IOS / IOS XE</span><span>NX-OS</span><span>Excel</span></div>
           <a class="action" href="tools/interface-inventory/">開啟工具 <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="tool-card">
+          <div class="tool-head">
+            <div class="split-icon" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="version">v1.0.0</span>
+          </div>
+          <h3>NCM Config Splitter</h3>
+          <p class="subtitle">NCM 多設備組態檔分割</p>
+          <p class="description">將 Network NCM 匯出的整份 CLI 記錄依設備 Hostname 自動分割，檢查未分配內容、預覽組態並下載完整 ZIP 與 CSV 摘要。</p>
+          <div class="tags"><span>Cisco</span><span>Check Point</span><span>ZIP / TXT</span></div>
+          <a class="action" href="tools/config-splitter/">開啟工具 <span aria-hidden="true">→</span></a>
         </article>
       </div>
     </section>
